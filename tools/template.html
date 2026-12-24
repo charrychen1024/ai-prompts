@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 协作提示词库</title>
+<style>
+*{box-sizing:border-box}body{max-width:860px;margin:auto;padding:20px;background:#f5f6f2;color:#15353a;font:16px/1.75 system-ui}h1{font-size:28px;margin:0}nav{position:sticky;top:0;background:#f5f6f2;display:flex;gap:10px;padding:14px 0}input,select,button{font:inherit;background:white;border:1px solid #c6d6d2;border-radius:8px;padding:7px 12px}input{flex:1;min-width:0}select{max-width:55%}button{background:#056454;color:white;cursor:pointer;float:right;font-size:14px;margin-left:10px}button:hover{background:#08443e}article{background:white;border:1px solid #e1e7e2;border-radius:12px;padding:18px;margin:12px 0}h3{font-size:18px;margin:4px 0}p{white-space:pre-wrap;overflow-wrap:anywhere;clear:both;margin:8px 0 0}small{color:#407268}
+@media(max-width:600px){nav{flex-direction:column}select{max-width:100%}}
+</style>
+<body><h1>AI 协作提示词库</h1>
+<nav><input type="search" id="q" placeholder="搜索标题、分类和正文" aria-label="搜索"><select id="group" aria-label="分类"><option value="">全部分类</option>{{options}}</select></nav>
+<small id="count" aria-live="polite"></small>
+<main>{{cards}}</main>
+<script>
+const searchBox=document.querySelector('#q'), groupBox=document.querySelector('#group');
+const cards=[...document.querySelectorAll('article')];
+function filter(){
+  let count=0;
+  for(const card of cards){
+    const match=!groupBox.value || card.querySelector('small').textContent===groupBox.value;
+    card.hidden=!match || !card.textContent.toLowerCase().includes(searchBox.value.trim().toLowerCase());
+    if(!card.hidden) count++;
+  }
+  document.querySelector('#count').textContent=count+' 条提示词';
+}
+searchBox.oninput=groupBox.onchange=filter;
+filter();
+for(const button of document.querySelectorAll('button')) button.onclick=async()=>{
+  const p=button.parentElement.querySelector('p');
+  let ok=false;
+  try{await navigator.clipboard.writeText(p.textContent);ok=true}
+  catch{
+    const sel=window.getSelection();
+    sel.selectAllChildren(p);
+    try{ok=document.execCommand('copy')}catch{}
+    if(ok)sel.removeAllRanges();
+  }
+  button.textContent=ok?'已复制':'请手动复制';
+  setTimeout(()=>button.textContent='复制',1400);
+};
+</script></body></html>
