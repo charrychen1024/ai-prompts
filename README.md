@@ -6,6 +6,7 @@
 
 <!-- catalog -->
 - [许愿式提示词](prompts/ambitious-goals.md) · 49 条
+- [快速进入陌生领域](prompts/rapid-learning.md) · 13 条
 <!-- /catalog -->
 
 ## 使用方式
